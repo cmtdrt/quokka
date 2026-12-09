@@ -119,8 +119,8 @@ struct NoDataView: View {
             Image(systemName: "gauge.with.dots.needle.33percent")
                 .font(.system(size: 26))
                 .foregroundStyle(.secondary)
-            Text(language.t("Ouvre Claude Code Gauge pour afficher tes quotas.",
-                            "Open Claude Code Gauge to show your quotas."))
+            Text(language.t("Ouvre Quokka pour afficher tes quotas Claude Code.",
+                            "Open Quokka to show your Claude Code quotas."))
                 .font(.system(size: 11))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)

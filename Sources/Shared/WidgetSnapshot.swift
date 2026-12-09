@@ -25,7 +25,7 @@ public struct WidgetSnapshot: Codable, Equatable {
         // In the sandbox, NSHomeDirectory() is the extension's container: use the real home.
         let home = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? NSHomeDirectory()
         return URL(fileURLWithPath: home)
-            .appendingPathComponent("Library/Application Support/io.github.cmtdrt.claude-code-gauge/widget.json")
+            .appendingPathComponent("Library/Application Support/io.github.cmtdrt.quokka/widget.json")
     }
 
     public static func load() -> WidgetSnapshot? {
@@ -41,7 +41,7 @@ public struct WidgetSnapshot: Codable, Equatable {
 }
 
 public enum WidgetLink {
-    public static let scheme = "claudecodegauge"
+    public static let scheme = "quokka"
     /// Opened when a widget is clicked: the app refreshes the quotas.
     public static let refresh = URL(string: "\(scheme)://refresh")!
 }

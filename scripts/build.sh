@@ -16,7 +16,7 @@ if [[ -z "${SDKROOT:-}" ]] && ! echo 'import Foundation' | swiftc -typecheck - >
   done
 fi
 
-NAME="Claude Code Gauge"
+NAME="Quokka"
 APP="build/$NAME.app"
 APPEX="$APP/Contents/PlugIns/GaugeWidgets.appex"
 rm -rf "$APP"
@@ -39,13 +39,13 @@ for arch in "${ARCHS[@]}"; do
     -module-name Shared -emit-module -emit-module-path "$OUT/Shared.swiftmodule" \
     -emit-library -static Sources/Shared/*.swift -o "$OUT/libShared.a"
   swiftc -O -parse-as-library -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
-    Sources/ClaudeCodeGauge/*.swift -o "$OUT/ClaudeCodeGauge"
+    Sources/Quokka/*.swift -o "$OUT/Quokka"
   swiftc -O -parse-as-library -application-extension -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
     Sources/GaugeWidgets/*.swift -o "$OUT/GaugeWidgets"
-  APP_BINARIES+=("$OUT/ClaudeCodeGauge")
+  APP_BINARIES+=("$OUT/Quokka")
   WIDGET_BINARIES+=("$OUT/GaugeWidgets")
 done
-lipo -create "${APP_BINARIES[@]}" -output "$APP/Contents/MacOS/ClaudeCodeGauge"
+lipo -create "${APP_BINARIES[@]}" -output "$APP/Contents/MacOS/Quokka"
 lipo -create "${WIDGET_BINARIES[@]}" -output "$APPEX/Contents/MacOS/GaugeWidgets"
 rm -rf build/obj
 cp Resources/Info.plist "$APP/Contents/Info.plist"
@@ -63,9 +63,9 @@ codesign --force --sign - "$APP" >/dev/null
 echo "✓ Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
-  pkill -x ClaudeCodeGauge 2>/dev/null || true
+  pkill -x Quokka 2>/dev/null || true
   pkill -x GaugeWidgets 2>/dev/null || true
-  while pgrep -x ClaudeCodeGauge >/dev/null; do sleep 0.2; done
+  while pgrep -x Quokka >/dev/null; do sleep 0.2; done
   rm -rf "/Applications/$NAME.app"
   cp -R "$APP" /Applications/
   # Make sure the widget extension of the new copy is the one macOS uses.
@@ -76,7 +76,7 @@ fi
 
 if [[ "${1:-}" == "--release" ]]; then
   VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
-  ZIP="build/claude-code-gauge-$VERSION.zip"
+  ZIP="build/quokka-$VERSION.zip"
   rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
   echo "✓ $ZIP"

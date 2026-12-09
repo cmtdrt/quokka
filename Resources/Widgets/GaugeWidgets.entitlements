@@ -8,7 +8,7 @@
     <!-- Read the quotas the app writes there (see WidgetSnapshot.fileURL). -->
     <key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
     <array>
-        <string>/Library/Application Support/io.github.cmtdrt.claude-code-gauge/</string>
+        <string>/Library/Application Support/io.github.cmtdrt.quokka/</string>
     </array>
 </dict>
 </plist>
