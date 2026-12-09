@@ -74,7 +74,10 @@ final class UsageStore: ObservableObject {
 
     /// `manual`: asked by the user (popup button, widget click) rather than by the timer.
     func refresh(manual: Bool = false) {
-        if manual { forceWidgetReload = true }
+        if manual {
+            forceWidgetReload = true
+            showRefreshingInWidgets()
+        }
         guard !isRefreshing else { return }
         isRefreshing = true
         UsageFetcher.fetch { [weak self] result in
@@ -91,6 +94,7 @@ final class UsageStore: ObservableObject {
                     self.publishToWidgets(force: self.forceWidgetReload)
                 case .failure(let error):
                     self.error = error
+                    if self.forceWidgetReload { self.clearRefreshingInWidgets() }
                 }
                 self.forceWidgetReload = false
             }
@@ -106,6 +110,28 @@ final class UsageStore: ObservableObject {
         guard let usage else { return }
         let previous = WidgetSnapshot.load()
         let snapshot = WidgetSnapshot(usage: usage, updatedAt: Date(), language: Language.current)
+        let changed = previous?.usage != snapshot.usage || previous?.language != snapshot.language
+            || previous?.refreshingSince != nil
+        let due = lastWidgetReload.map { Date().timeIntervalSince($0) >= Self.widgetKeepAlive } ?? true
+        saveForWidgets(snapshot, reload: force || changed || due)
+    }
+
+    /// The widgets dim and say "Actualisation…" until the new quotas arrive.
+    private func showRefreshingInWidgets() {
+        guard var snapshot = WidgetSnapshot.load()
+            ?? usage.map({ WidgetSnapshot(usage: $0, updatedAt: Date(), language: Language.current) })
+        else { return }
+        snapshot.refreshingSince = Date()
+        saveForWidgets(snapshot, reload: true)
+    }
+
+    private func clearRefreshingInWidgets() {
+        guard var snapshot = WidgetSnapshot.load(), snapshot.refreshingSince != nil else { return }
+        snapshot.refreshingSince = nil
+        saveForWidgets(snapshot, reload: true)
+    }
+
+    private func saveForWidgets(_ snapshot: WidgetSnapshot, reload: Bool) {
         do {
             try snapshot.save()
         } catch {
@@ -113,9 +139,7 @@ final class UsageStore: ObservableObject {
                 .error("Couldn't save the widget data: \(error.localizedDescription, privacy: .public)")
             return
         }
-        let changed = previous?.usage != snapshot.usage || previous?.language != snapshot.language
-        let due = lastWidgetReload.map { Date().timeIntervalSince($0) >= Self.widgetKeepAlive } ?? true
-        guard force || changed || due else { return }
+        guard reload else { return }
         WidgetCenter.shared.reloadAllTimelines()
         lastWidgetReload = Date()
     }

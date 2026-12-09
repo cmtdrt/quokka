@@ -45,11 +45,13 @@ public enum ResetText {
         return language.t("Remise à zéro \(day) à \(time)", "Resets \(day) at \(time)")
     }
 
-    /// "14:30" today, "ven. 12:59" another day: fits a small widget.
+    /// "Remise à zéro à 14:30" today, "Remise à zéro sam. 10:25" another day: fits a small widget.
     public static func compact(_ date: Date, language: Language) -> String {
         let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: language.locale))
-        if Calendar.current.isDateInToday(date) { return time }
+        if Calendar.current.isDateInToday(date) {
+            return language.t("Remise à zéro à \(time)", "Resets at \(time)")
+        }
         let day = date.formatted(Date.FormatStyle(locale: language.locale).weekday(.abbreviated))
-        return "\(day) \(time)"
+        return language.t("Remise à zéro \(day) \(time)", "Resets \(day) \(time)")
     }
 }

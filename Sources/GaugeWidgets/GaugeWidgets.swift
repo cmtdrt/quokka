@@ -14,11 +14,15 @@ struct GaugeEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot?
 
-    var isStale: Bool { snapshot.map { date >= $0.staleDate } ?? false }
+    var state: DisplayState {
+        guard let snapshot else { return .fresh }
+        if snapshot.isRefreshing(at: date) { return .refreshing }
+        return date >= snapshot.staleDate ? .stale : .fresh
+    }
 }
 
-/// The app reloads the widgets when the quotas change. The timeline only adds an entry
-/// for the moment the data becomes outdated, in case the app is no longer running.
+/// The app reloads the widgets when the quotas change. The timeline only adds entries for
+/// the moments the state changes on its own: a refresh that never ended, outdated data.
 struct GaugeProvider: TimelineProvider {
     func placeholder(in context: Context) -> GaugeEntry {
         GaugeEntry(date: Date(), snapshot: .sample)
@@ -32,10 +36,8 @@ struct GaugeProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<GaugeEntry>) -> Void) {
         let now = Date()
         let snapshot = WidgetSnapshot.load()
-        var entries = [GaugeEntry(date: now, snapshot: snapshot)]
-        if let snapshot, snapshot.staleDate > now {
-            entries.append(GaugeEntry(date: snapshot.staleDate, snapshot: snapshot))
-        }
+        let changes = [snapshot?.refreshEndDate, snapshot?.staleDate].compactMap { $0 }.filter { $0 > now }.sorted()
+        let entries = ([now] + changes).map { GaugeEntry(date: $0, snapshot: snapshot) }
         completion(Timeline(entries: entries, policy: .never))
     }
 }
@@ -46,7 +48,7 @@ private var galleryLanguage: Language { WidgetSnapshot.load()?.language ?? .fr }
 struct BarsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "GaugeBars", provider: GaugeProvider()) { entry in
-            WidgetContainer(entry: entry) { BarsView(snapshot: $0, isStale: entry.isStale) }
+            WidgetContainer(entry: entry) { BarsView(snapshot: $0, state: entry.state) }
         }
         .configurationDisplayName(galleryLanguage.t("Jauges", "Gauges"))
         .description(galleryLanguage.t("Session et semaine en barres. Clique pour rafraîchir.",
@@ -58,7 +60,7 @@ struct BarsWidget: Widget {
 struct RingsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "GaugeRings", provider: GaugeProvider()) { entry in
-            WidgetContainer(entry: entry) { RingsView(snapshot: $0, isStale: entry.isStale) }
+            WidgetContainer(entry: entry) { RingsView(snapshot: $0, state: entry.state) }
         }
         .configurationDisplayName(galleryLanguage.t("Anneaux", "Rings"))
         .description(galleryLanguage.t("Session à l'intérieur, semaine à l'extérieur. Clique pour rafraîchir.",
