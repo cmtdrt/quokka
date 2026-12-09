@@ -1,6 +1,10 @@
 # Quokka
 
-Your Claude Code quotas at a glance, right in the macOS menu bar.
+Your Claude Code quotas at a glance, in the macOS menu bar and on your desktop.
+
+Quokka comes with menu bar gauges and two desktop widgets.
+
+## Menu bar
 
 Two small gauges show the current session (top) and the current week (bottom). They turn orange at 70% and red at 90%. 
 <p align="center">
@@ -16,12 +20,21 @@ Click them for exact percentages, reset times and refresh settings.
 
 ## Desktop widgets
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/widgets-dark.png">
+    <img width="412" alt="The Gauges and Rings widgets" src="docs/widgets-light.png">
+  </picture>
+</p>
+
 Two small widgets show the same quotas on the desktop or in Notification Center:
 
 - **Gauges**: session and week as two bars, with their reset times.
 - **Rings**: the session inside, the week outside.
 
-To add one, right-click the desktop, choose **Edit Widgets** and search for Quokka. The widgets follow the app: they update when it refreshes, in the language chosen in the app. Click a widget to refresh right away. If the app has been quit, the widgets dim after an hour to show the data is outdated.
+To add one, right-click the desktop, choose **Edit Widgets** and search for Quokka.
+
+The app does the work: the widgets show what it reads, update when it refreshes and use the language chosen in the app. Click a widget to refresh right away: it dims until the new quotas arrive. If the app has been quit, the widgets dim after an hour to show the data is outdated.
 
 Quotas are read with Claude Code's `/usage` command, which never calls the model: checking them uses no tokens.
 
@@ -33,14 +46,16 @@ Quotas are read with Claude Code's `/usage` command, which never calls the model
 ## Download
 
 1. Download `quokka-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/quokka/releases/latest).
-2. Unzip it and move **Quokka** to your Applications folder.
-3. Open it. The gauges appear in the menu bar.
+2. Unzip it and move **Quokka** to your Applications folder before opening it: the widgets only work from there.
+3. Open it. The gauges appear in the menu bar and the widgets in the widget gallery.
 
 The app is not notarized by Apple, so macOS blocks it the first time. To open it anyway, go to **System Settings → Privacy & Security** and click **Open Anyway** next to the Quokka message. Or run once in a terminal:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Quokka.app"
 ```
+
+If the widgets don't show up in the gallery after **Open Anyway**, quit Quokka, run the command above, then open it again.
 
 ## Build from source
 
