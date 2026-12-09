@@ -28,6 +28,13 @@ ARCHS=("$(uname -m)")
 # Plain swiftc rather than `swift build`, which breaks on partially updated Command Line Tools.
 # Shared is compiled once per architecture as a static module, then linked into the app
 # and into the widget extension.
+# WidgetKit's interface from the SDK plus a few private declarations (see scripts/WidgetKit-SPI.swiftinterface).
+SPI_DIR=build/obj/WidgetKitSPI/WidgetKit.swiftmodule
+mkdir -p "$SPI_DIR"
+for interface in "${SDKROOT:-$(xcrun --show-sdk-path)}"/System/Library/Frameworks/WidgetKit.framework/Modules/WidgetKit.swiftmodule/*.swiftinterface; do
+  cat "$interface" scripts/WidgetKit-SPI.swiftinterface > "$SPI_DIR/$(basename "$interface")"
+done
+
 echo "→ Building (${ARCHS[*]})…"
 APP_BINARIES=()
 WIDGET_BINARIES=()
@@ -42,6 +49,7 @@ for arch in "${ARCHS[@]}"; do
     Sources/Quokka/*.swift -o "$OUT/Quokka"
   # Like Xcode: an extension starts in NSExtensionMain, which then calls the WidgetBundle's @main.
   swiftc -O -parse-as-library -application-extension -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
+    -I build/obj/WidgetKitSPI -module-cache-path build/obj/ModuleCache -D QUOKKA_WIDGETKIT_SPI \
     -Xlinker -e -Xlinker _NSExtensionMain \
     Sources/GaugeWidgets/*.swift -o "$OUT/GaugeWidgets"
   APP_BINARIES+=("$OUT/Quokka")
