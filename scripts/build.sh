@@ -40,7 +40,9 @@ for arch in "${ARCHS[@]}"; do
     -emit-library -static Sources/Shared/*.swift -o "$OUT/libShared.a"
   swiftc -O -parse-as-library -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
     Sources/Quokka/*.swift -o "$OUT/Quokka"
+  # Like Xcode: an extension starts in NSExtensionMain, which then calls the WidgetBundle's @main.
   swiftc -O -parse-as-library -application-extension -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
+    -Xlinker -e -Xlinker _NSExtensionMain \
     Sources/GaugeWidgets/*.swift -o "$OUT/GaugeWidgets"
   APP_BINARIES+=("$OUT/Quokka")
   WIDGET_BINARIES+=("$OUT/GaugeWidgets")
@@ -68,8 +70,9 @@ if [[ "${1:-}" == "--install" ]]; then
   while pgrep -x Quokka >/dev/null; do sleep 0.2; done
   rm -rf "/Applications/$NAME.app"
   cp -R "$APP" /Applications/
-  # Make sure the widget extension of the new copy is the one macOS uses.
-  pluginkit -a "/Applications/$NAME.app/Contents/PlugIns/GaugeWidgets.appex" 2>/dev/null || true
+  # Register the new copy, with its widget extension, so the widget gallery picks it up.
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+    -f -R -trusted "/Applications/$NAME.app"
   open "/Applications/$NAME.app"
   echo "✓ Installed to /Applications and launched"
 fi
