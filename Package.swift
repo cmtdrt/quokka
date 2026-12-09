@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "ClaudeCodeGauge",
+    name: "Quokka",
     platforms: [.macOS(.v14)],
     targets: [
         .target(
@@ -12,9 +12,9 @@ let package = Package(
             path: "Sources/Shared"
         ),
         .executableTarget(
-            name: "ClaudeCodeGauge",
+            name: "Quokka",
             dependencies: ["Shared"],
-            path: "Sources/ClaudeCodeGauge"
+            path: "Sources/Quokka"
         ),
         .executableTarget(
             name: "GaugeWidgets",

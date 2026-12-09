@@ -3,7 +3,7 @@ import Shared
 import SwiftUI
 
 @main
-struct GaugeApp: App {
+struct QuokkaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = UsageStore()
 
@@ -19,7 +19,7 @@ struct GaugeApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// A click on a widget opens `claudecodegauge://refresh`.
+    /// A click on a widget opens `quokka://refresh`.
     func application(_ application: NSApplication, open urls: [URL]) {
         if urls.contains(where: { $0.scheme == WidgetLink.scheme }) {
             NotificationCenter.default.post(name: .widgetRefreshRequested, object: nil)

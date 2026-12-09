@@ -1,4 +1,4 @@
-# claude-code-gauge
+# Quokka
 
 Your Claude Code quotas at a glance, right in the macOS menu bar.
 
@@ -21,7 +21,7 @@ Two small widgets show the same quotas on the desktop or in Notification Center:
 - **Gauges**: session and week as two bars, with their reset times.
 - **Rings**: the session inside, the week outside.
 
-To add one, right-click the desktop, choose **Edit Widgets** and search for Claude Code Gauge. The widgets follow the app: they update when it refreshes, in the language chosen in the app. Click a widget to refresh right away. If the app has been quit, the widgets dim after an hour to show the data is outdated.
+To add one, right-click the desktop, choose **Edit Widgets** and search for Quokka. The widgets follow the app: they update when it refreshes, in the language chosen in the app. Click a widget to refresh right away. If the app has been quit, the widgets dim after an hour to show the data is outdated.
 
 Quotas are read with Claude Code's `/usage` command, which never calls the model: checking them uses no tokens.
 
@@ -32,14 +32,14 @@ Quotas are read with Claude Code's `/usage` command, which never calls the model
 
 ## Download
 
-1. Download `claude-code-gauge-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/quokka/releases/latest).
-2. Unzip it and move **Claude Code Gauge** to your Applications folder.
+1. Download `quokka-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/quokka/releases/latest).
+2. Unzip it and move **Quokka** to your Applications folder.
 3. Open it. The gauges appear in the menu bar.
 
-The app is not notarized by Apple, so macOS blocks it the first time. To open it anyway, go to **System Settings → Privacy & Security** and click **Open Anyway** next to the Claude Code Gauge message. Or run once in a terminal:
+The app is not notarized by Apple, so macOS blocks it the first time. To open it anyway, go to **System Settings → Privacy & Security** and click **Open Anyway** next to the Quokka message. Or run once in a terminal:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Claude Code Gauge.app"
+xattr -dr com.apple.quarantine "/Applications/Quokka.app"
 ```
 
 ## Build from source

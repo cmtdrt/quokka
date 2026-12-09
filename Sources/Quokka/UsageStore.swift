@@ -109,7 +109,7 @@ final class UsageStore: ObservableObject {
         do {
             try snapshot.save()
         } catch {
-            Logger(subsystem: "io.github.cmtdrt.claude-code-gauge", category: "widgets")
+            Logger(subsystem: "io.github.cmtdrt.quokka", category: "widgets")
                 .error("Couldn't save the widget data: \(error.localizedDescription, privacy: .public)")
             return
         }

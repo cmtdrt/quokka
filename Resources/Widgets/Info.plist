@@ -5,9 +5,9 @@
     <key>CFBundleName</key>
     <string>GaugeWidgets</string>
     <key>CFBundleDisplayName</key>
-    <string>Claude Code Gauge</string>
+    <string>Quokka</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.cmtdrt.claude-code-gauge.widgets</string>
+    <string>io.github.cmtdrt.quokka.widgets</string>
     <key>CFBundleExecutable</key>
     <string>GaugeWidgets</string>
     <key>CFBundlePackageType</key>
