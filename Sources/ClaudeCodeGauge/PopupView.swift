@@ -1,4 +1,5 @@
 import AppKit
+import Shared
 import SwiftUI
 
 struct PopupView: View {
@@ -59,6 +60,7 @@ struct PopupView: View {
         }
         .padding(14)
         .frame(width: 300)
+        .onChange(of: language) { store.languageDidChange() }
     }
 
     private var header: some View {
@@ -66,7 +68,7 @@ struct PopupView: View {
             Text(language.t("Quotas Claude Code", "Claude Code quotas"))
                 .font(.system(size: 13, weight: .semibold))
             Spacer()
-            Button(action: store.refresh) {
+            Button { store.refresh(manual: true) } label: {
                 Group {
                     if store.isRefreshing {
                         ProgressView().controlSize(.small)
@@ -97,22 +99,12 @@ struct PopupView: View {
                     .frame(width: 42, alignment: .trailing)
             }
             if let reset = window?.resetsAt {
-                Text(resetText(reset))
+                Text(ResetText.full(reset, language: language))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .padding(.leading, 68)
             }
         }
-    }
-
-    private func resetText(_ date: Date) -> String {
-        let locale = Locale(identifier: language == .fr ? "fr_FR" : "en_US")
-        let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
-        if Calendar.current.isDateInToday(date) {
-            return language.t("Remise à zéro aujourd'hui à \(time)", "Resets today at \(time)")
-        }
-        let day = date.formatted(Date.FormatStyle(locale: locale).weekday(.abbreviated).day().month(.abbreviated))
-        return language.t("Remise à zéro \(day) à \(time)", "Resets \(day) at \(time)")
     }
 
     private func message(for error: UsageError) -> String {
@@ -126,32 +118,6 @@ struct PopupView: View {
         case .failed:
             return language.t("Impossible de lire les quotas. Réessaie plus tard.",
                               "Couldn't read quotas. Try again later.")
-        }
-    }
-}
-
-struct GaugeBar: View {
-    let percent: Int?
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(Color.primary.opacity(0.12))
-                if let percent, percent > 0 {
-                    Rectangle()
-                        .fill(color(for: Level(percent: percent)))
-                        .frame(width: geo.size.width * CGFloat(min(percent, 100)) / 100)
-                }
-            }
-            .clipShape(Capsule())
-        }
-    }
-
-    private func color(for level: Level) -> Color {
-        switch level {
-        case .normal: return .primary
-        case .warning: return .orange
-        case .critical: return .red
         }
     }
 }

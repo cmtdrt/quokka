@@ -14,6 +14,15 @@ Click them for exact percentages, reset times and refresh settings.
   <img width="304" height="271" alt="image" src="https://github.com/user-attachments/assets/ae30ec09-70e1-424a-ac01-4846ec047786" />
 </p>
 
+## Desktop widgets
+
+Two small widgets show the same quotas on the desktop or in Notification Center:
+
+- **Gauges**: session and week as two bars, with their reset times.
+- **Rings**: the session inside, the week outside.
+
+To add one, right-click the desktop, choose **Edit Widgets** and search for Claude Code Gauge. The widgets follow the app: they update when it refreshes, in the language chosen in the app. Click a widget to refresh right away. If the app has been quit, the widgets dim after an hour to show the data is outdated.
+
 Quotas are read with Claude Code's `/usage` command, which never calls the model: checking them uses no tokens.
 
 ## Requirements
@@ -23,7 +32,7 @@ Quotas are read with Claude Code's `/usage` command, which never calls the model
 
 ## Download
 
-1. Download `claude-code-gauge-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/claude-code-gauge/releases/latest).
+1. Download `claude-code-gauge-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/quokka/releases/latest).
 2. Unzip it and move **Claude Code Gauge** to your Applications folder.
 3. Open it. The gauges appear in the menu bar.
 
@@ -38,8 +47,8 @@ xattr -dr com.apple.quarantine "/Applications/Claude Code Gauge.app"
 Requires the Apple Command Line Tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/cmtdrt/claude-code-gauge.git
-cd claude-code-gauge
+git clone https://github.com/cmtdrt/quokka.git
+cd quokka
 ./scripts/build.sh --install
 ```
 

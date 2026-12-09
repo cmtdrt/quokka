@@ -1,4 +1,12 @@
 import AppKit
+import os
+import Shared
+import WidgetKit
+
+extension Notification.Name {
+    /// Posted when a widget is clicked (see `WidgetLink.refresh`).
+    static let widgetRefreshRequested = Notification.Name("widgetRefreshRequested")
+}
 
 @MainActor
 final class UsageStore: ObservableObject {
@@ -32,6 +40,12 @@ final class UsageStore: ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var timer: Timer?
+    /// A refresh asked by the user: the widgets reload even if nothing changed.
+    private var forceWidgetReload = false
+    private var lastWidgetReload: Date?
+    /// Widget reloads count against a daily budget, so reload only on change or every so often,
+    /// well within `WidgetSnapshot.maxAge` so a running app never looks outdated.
+    private static let widgetKeepAlive: TimeInterval = 30 * 60
 
     init() {
         intervalMinutes = defaults.object(forKey: Key.interval) as? Int ?? 5
@@ -50,11 +64,17 @@ final class UsageStore: ObservableObject {
             }
         }
 
+        NotificationCenter.default.addObserver(forName: .widgetRefreshRequested, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh(manual: true) }
+        }
+
         schedule()
         if !autoRefreshDisabled { refresh() }
     }
 
-    func refresh() {
+    /// `manual`: asked by the user (popup button, widget click) rather than by the timer.
+    func refresh(manual: Bool = false) {
+        if manual { forceWidgetReload = true }
         guard !isRefreshing else { return }
         isRefreshing = true
         UsageFetcher.fetch { [weak self] result in
@@ -68,11 +88,36 @@ final class UsageStore: ObservableObject {
                     if let data = try? JSONEncoder().encode(usage) {
                         self.defaults.set(data, forKey: Key.lastUsage)
                     }
+                    self.publishToWidgets(force: self.forceWidgetReload)
                 case .failure(let error):
                     self.error = error
                 }
+                self.forceWidgetReload = false
             }
         }
+    }
+
+    /// The widgets show texts in the app's language: hand them the new one.
+    func languageDidChange() {
+        publishToWidgets(force: true)
+    }
+
+    private func publishToWidgets(force: Bool) {
+        guard let usage else { return }
+        let previous = WidgetSnapshot.load()
+        let snapshot = WidgetSnapshot(usage: usage, updatedAt: Date(), language: Language.current)
+        do {
+            try snapshot.save()
+        } catch {
+            Logger(subsystem: "io.github.cmtdrt.claude-code-gauge", category: "widgets")
+                .error("Couldn't save the widget data: \(error.localizedDescription, privacy: .public)")
+            return
+        }
+        let changed = previous?.usage != snapshot.usage || previous?.language != snapshot.language
+        let due = lastWidgetReload.map { Date().timeIntervalSince($0) >= Self.widgetKeepAlive } ?? true
+        guard force || changed || due else { return }
+        WidgetCenter.shared.reloadAllTimelines()
+        lastWidgetReload = Date()
     }
 
     private func schedule() {
@@ -85,15 +130,3 @@ final class UsageStore: ObservableObject {
     }
 }
 
-/// Gauge color rule shared by the menu bar icon and the popup.
-enum Level {
-    case normal, warning, critical
-
-    init(percent: Int) {
-        switch percent {
-        case 90...: self = .critical
-        case 70...: self = .warning
-        default: self = .normal
-        }
-    }
-}

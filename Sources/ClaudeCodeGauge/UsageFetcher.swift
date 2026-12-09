@@ -1,14 +1,5 @@
 import Foundation
-
-struct Usage: Codable, Equatable {
-    struct Window: Codable, Equatable {
-        var percent: Int
-        var resetsAt: Date?
-    }
-
-    var session: Window
-    var week: Window
-}
+import Shared
 
 enum UsageError: Error {
     case claudeNotFound
