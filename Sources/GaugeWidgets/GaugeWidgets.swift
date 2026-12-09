@@ -54,6 +54,7 @@ struct BarsWidget: Widget {
         .description(galleryLanguage.t("Session et semaine en barres. Clique pour rafraîchir.",
                                        "Session and week as bars. Click to refresh."))
         .supportedFamilies([.systemSmall])
+        .systemTranslucentBackground()
     }
 }
 
@@ -66,6 +67,7 @@ struct RingsWidget: Widget {
         .description(galleryLanguage.t("Session à l'intérieur, semaine à l'extérieur. Clique pour rafraîchir.",
                                        "Session inside, week outside. Click to refresh."))
         .supportedFamilies([.systemSmall])
+        .systemTranslucentBackground()
     }
 }
 
@@ -83,6 +85,22 @@ private struct WidgetContainer<Content: View>: View {
             }
         }
         .widgetURL(WidgetLink.refresh)
-        .containerBackground(.background, for: .widget)
+        // Empty: with systemTranslucentBackground() the system draws the background, like Apple's widgets.
+        .containerBackground(for: .widget) { Color.clear }
+    }
+}
+
+extension WidgetConfiguration {
+    /// The translucent background of Apple's own widgets on the desktop (Batteries, Clock…),
+    /// instead of an opaque one. Uses private WidgetKit API, only available in builds made by
+    /// scripts/build.sh (see scripts/WidgetKit-SPI.swiftinterface).
+    @MainActor
+    func systemTranslucentBackground() -> some WidgetConfiguration {
+        #if QUOKKA_WIDGETKIT_SPI
+        // 2 is the value Apple's widgets declare (preferredBackgroundStyle in chronod's widget descriptors).
+        preferredBackgroundStyle(WidgetBackgroundStyle(rawValue: 2) ?? .transparent)
+        #else
+        self
+        #endif
     }
 }

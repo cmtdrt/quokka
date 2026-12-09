@@ -1,0 +1,18 @@
+// Private WidgetKit API, appended by scripts/build.sh to the SDK's WidgetKit interface so the
+// widgets can ask for the system's translucent background, like Apple's own widgets.
+// Not public: a macOS update may change or remove it. See WidgetConfiguration.systemTranslucentBackground().
+@available(macOS 14.0, *)
+public enum WidgetBackgroundStyle : Swift.RawRepresentable {
+  case opaque
+  case blur
+  case transparent
+  public init?(rawValue: Swift.Int)
+  public typealias RawValue = Swift.Int
+  public var rawValue: Swift.Int {
+    get
+  }
+}
+@available(macOS 14.0, *)
+extension SwiftUI.WidgetConfiguration {
+  @_Concurrency.MainActor @preconcurrency public func preferredBackgroundStyle(_ style: WidgetKit.WidgetBackgroundStyle) -> some SwiftUI.WidgetConfiguration
+}
