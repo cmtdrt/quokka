@@ -32,7 +32,7 @@ Quotas are read with Claude Code's `/usage` command, which never calls the model
 
 ## Download
 
-1. Download `claude-code-gauge-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/claude-code-gauge/releases/latest).
+1. Download `claude-code-gauge-x.y.z.zip` from the [latest release](https://github.com/cmtdrt/quokka/releases/latest).
 2. Unzip it and move **Claude Code Gauge** to your Applications folder.
 3. Open it. The gauges appear in the menu bar.
 
@@ -47,8 +47,8 @@ xattr -dr com.apple.quarantine "/Applications/Claude Code Gauge.app"
 Requires the Apple Command Line Tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/cmtdrt/claude-code-gauge.git
-cd claude-code-gauge
+git clone https://github.com/cmtdrt/quokka.git
+cd quokka
 ./scripts/build.sh --install
 ```
 
