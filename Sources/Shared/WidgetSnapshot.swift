@@ -8,17 +8,28 @@ public struct WidgetSnapshot: Codable, Equatable {
     public var usage: Usage
     public var updatedAt: Date
     public var language: Language
+    /// Set while a refresh asked by the user is running, so the widgets can show it.
+    public var refreshingSince: Date?
 
     /// Past this age the widgets show the data as outdated (app quit, network down…).
     public static let maxAge: TimeInterval = 60 * 60
+    /// A refresh that takes longer has failed without saying so (app quit…): stop showing it.
+    public static let refreshTimeout: TimeInterval = 60
 
-    public init(usage: Usage, updatedAt: Date, language: Language) {
+    public init(usage: Usage, updatedAt: Date, language: Language, refreshingSince: Date? = nil) {
         self.usage = usage
         self.updatedAt = updatedAt
         self.language = language
+        self.refreshingSince = refreshingSince
     }
 
     public var staleDate: Date { updatedAt.addingTimeInterval(Self.maxAge) }
+
+    public var refreshEndDate: Date? { refreshingSince?.addingTimeInterval(Self.refreshTimeout) }
+
+    public func isRefreshing(at date: Date) -> Bool {
+        refreshEndDate.map { date < $0 } ?? false
+    }
 
     /// Must match the path allowed in Resources/Widgets/GaugeWidgets.entitlements.
     public static var fileURL: URL {
