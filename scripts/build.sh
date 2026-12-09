@@ -18,25 +18,38 @@ fi
 
 NAME="Claude Code Gauge"
 APP="build/$NAME.app"
+APPEX="$APP/Contents/PlugIns/GaugeWidgets.appex"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APPEX/Contents/MacOS"
 
 ARCHS=("$(uname -m)")
 [[ "${1:-}" == "--release" ]] && ARCHS=(arm64 x86_64)
 
 # Plain swiftc rather than `swift build`, which breaks on partially updated Command Line Tools.
+# Shared is compiled once per architecture as a static module, then linked into the app
+# and into the widget extension.
 echo "→ Building (${ARCHS[*]})…"
-BINARIES=()
+APP_BINARIES=()
+WIDGET_BINARIES=()
 for arch in "${ARCHS[@]}"; do
-  swiftc -O -parse-as-library \
-    -target "$arch-apple-macos14.0" \
-    Sources/ClaudeCodeGauge/*.swift \
-    -o "build/ClaudeCodeGauge-$arch"
-  BINARIES+=("build/ClaudeCodeGauge-$arch")
+  OUT="build/obj/$arch"
+  TARGET="$arch-apple-macos14.0"
+  mkdir -p "$OUT"
+  swiftc -O -parse-as-library -application-extension -target "$TARGET" \
+    -module-name Shared -emit-module -emit-module-path "$OUT/Shared.swiftmodule" \
+    -emit-library -static Sources/Shared/*.swift -o "$OUT/libShared.a"
+  swiftc -O -parse-as-library -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
+    Sources/ClaudeCodeGauge/*.swift -o "$OUT/ClaudeCodeGauge"
+  swiftc -O -parse-as-library -application-extension -target "$TARGET" -I "$OUT" -L "$OUT" -lShared \
+    Sources/GaugeWidgets/*.swift -o "$OUT/GaugeWidgets"
+  APP_BINARIES+=("$OUT/ClaudeCodeGauge")
+  WIDGET_BINARIES+=("$OUT/GaugeWidgets")
 done
-lipo -create "${BINARIES[@]}" -output "$APP/Contents/MacOS/ClaudeCodeGauge"
-rm -f "${BINARIES[@]}"
+lipo -create "${APP_BINARIES[@]}" -output "$APP/Contents/MacOS/ClaudeCodeGauge"
+lipo -create "${WIDGET_BINARIES[@]}" -output "$APPEX/Contents/MacOS/GaugeWidgets"
+rm -rf build/obj
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/Widgets/Info.plist "$APPEX/Contents/Info.plist"
 
 echo "→ Generating icon…"
 ICONSET=build/AppIcon.iconset
@@ -44,14 +57,19 @@ rm -rf "$ICONSET"
 swift scripts/make-icon.swift "$ICONSET"
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
+# Sign the extension (with its sandbox) before the app that contains it.
+codesign --force --sign - --entitlements Resources/Widgets/GaugeWidgets.entitlements "$APPEX" >/dev/null
 codesign --force --sign - "$APP" >/dev/null
 echo "✓ Built $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
   pkill -x ClaudeCodeGauge 2>/dev/null || true
+  pkill -x GaugeWidgets 2>/dev/null || true
   while pgrep -x ClaudeCodeGauge >/dev/null; do sleep 0.2; done
   rm -rf "/Applications/$NAME.app"
   cp -R "$APP" /Applications/
+  # Make sure the widget extension of the new copy is the one macOS uses.
+  pluginkit -a "/Applications/$NAME.app/Contents/PlugIns/GaugeWidgets.appex" 2>/dev/null || true
   open "/Applications/$NAME.app"
   echo "✓ Installed to /Applications and launched"
 fi

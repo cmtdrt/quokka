@@ -14,6 +14,15 @@ Click them for exact percentages, reset times and refresh settings.
   <img width="304" height="271" alt="image" src="https://github.com/user-attachments/assets/ae30ec09-70e1-424a-ac01-4846ec047786" />
 </p>
 
+## Desktop widgets
+
+Two small widgets show the same quotas on the desktop or in Notification Center:
+
+- **Gauges**: session and week as two bars, with their reset times.
+- **Rings**: the session inside, the week outside.
+
+To add one, right-click the desktop, choose **Edit Widgets** and search for Claude Code Gauge. The widgets follow the app: they update when it refreshes, in the language chosen in the app. Click a widget to refresh right away. If the app has been quit, the widgets dim after an hour to show the data is outdated.
+
 Quotas are read with Claude Code's `/usage` command, which never calls the model: checking them uses no tokens.
 
 ## Requirements

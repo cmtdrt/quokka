@@ -1,4 +1,5 @@
 import AppKit
+import Shared
 
 /// Menu bar icon: two stacked gauges, session on top and week below.
 enum GaugeIcon {
