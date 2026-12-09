@@ -52,6 +52,12 @@ lipo -create "${WIDGET_BINARIES[@]}" -output "$APPEX/Contents/MacOS/GaugeWidgets
 rm -rf build/obj
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/Widgets/Info.plist "$APPEX/Contents/Info.plist"
+# A new build number for every build: macOS caches the widget list of an extension
+# and only reads it again when this number changes.
+BUILD_NUMBER=$(date +%Y%m%d%H%M%S)
+for plist in "$APP/Contents/Info.plist" "$APPEX/Contents/Info.plist"; do
+  /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
+done
 
 echo "→ Generating icon…"
 ICONSET=build/AppIcon.iconset
